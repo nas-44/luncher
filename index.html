@@ -6,6 +6,8 @@
     <title>Redirecting Soon...</title>
     <!-- Tailwind CSS for styling -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Canvas Confetti for celebration effect -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
     <!-- Google Fonts for a stylish look -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -75,7 +77,9 @@
             // Use a short timeout to update the number *after* the animation starts
             setTimeout(() => {
                 // Update the text content with the new count
-                countdownElement.textContent = count;
+                if (count > 0) {
+                    countdownElement.textContent = count;
+                }
                 // Remove the animation class to reset for the next second
                 countdownElement.classList.remove('number-change');
             }, 150); // This delay should be half of the transition duration
@@ -85,11 +89,36 @@
                 // Stop the interval from running further
                 clearInterval(countdownInterval);
                 
-                // Update the text to indicate redirection
-                countdownElement.textContent = "🚀";
+                // Update the text to indicate celebration
+                countdownElement.textContent = "🎉";
                 
-                // Redirect the user to the specified URL
-                window.location.href = redirectUrl;
+                // --- Celebration Effect ---
+                const celebrationDuration = 3000; // 3 seconds for confetti
+                const animationEnd = Date.now() + celebrationDuration;
+                const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0, colors: ['#6366F1', '#A855F7', '#EC4899', '#60A5FA'] };
+
+                function randomInRange(min, max) {
+                    return Math.random() * (max - min) + min;
+                }
+
+                const confettiInterval = setInterval(function() {
+                    const timeLeft = animationEnd - Date.now();
+
+                    if (timeLeft <= 0) {
+                        return clearInterval(confettiInterval);
+                    }
+
+                    const particleCount = 50 * (timeLeft / celebrationDuration);
+                    // launch confetti from two sides
+                    confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } }));
+                    confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } }));
+                }, 250);
+
+
+                // Redirect the user to the specified URL after the celebration
+                setTimeout(() => {
+                     window.location.href = redirectUrl;
+                }, celebrationDuration); // Redirect after confetti ends
             }
         }, 1000); // 1000 milliseconds = 1 second
     </script>
@@ -124,3 +153,4 @@
     </script>
 </body>
 </html>
+
